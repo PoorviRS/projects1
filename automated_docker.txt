@@ -1,0 +1,299 @@
+Practical 10: Automated Docker Image Lifecycle using Jenkins Pipeline
+Objective: Automate the Docker image lifecycle using Jenkins Pipeline by connecting a GitHub repository, building a Docker image, tagging it, and pushing it to a local Docker Registry.
+
+This practical uses:
+- GitHub – to store project files.
+- Jenkins – to automate the pipeline.
+- Docker Desktop – to build and manage containers.
+- Python – for the application.
+- Local Docker Registry – to store the built image.
+Part 1 – Prepare the GitHub project
+Step 1. Open GitHub
+- Open Chrome.
+- Log in to GitHub.
+- Open your repository named prog10.
+- The video shows these three important files:
+prog10/
+│
+├── Jenkinsfile
+├── app.py
+└── dockerfile
+
+
+Step 2. Understand the files
+File	Purpose
+Jenkinsfile	Contains the Jenkins pipeline stages
+app.py	Python application
+dockerfile	Instructions to build the Docker image
+
+Make sure all three files are pushed to the GitHub repository before proceeding.
+Part 2 – Start Docker Desktop
+Step 3. Open Docker Desktop
+- Launch Docker Desktop.
+- Wait until the Docker Engine shows Running.
+- Keep Docker Desktop open.
+Step 4. Open Command Prompt
+- Press Windows + R.
+- Type cmd.
+- Press Enter.
+Step 5. Create a local Docker Registry
+
+Execute:
+docker run -d -p 5000:5000 --restart=always --name local-registry registry:2
+
+
+What happens:
+- Downloads the Registry image if it isn't already available.
+- Creates a container named local-registry.
+- Exposes port 5000.
+- Configures the container to restart automatically.
+Step 6. Verify the registry container
+
+Execute:
+docker ps
+
+
+Look for:
+local-registry
+
+
+It should show a running status.
+
+If you get a container name conflict because local-registry already exists, check it using:
+docker start local-registry
+
+
+Part 3 – Check Python installation
+Step 7. Check Python version
+
+In Command Prompt, execute:
+python --version
+
+
+The video shows Python 3.15.0.
+
+Step 8. Find the Python executable path
+
+Execute:
+where python
+
+
+This displays the installed Python executable paths.
+
+For example:
+C:\Users\srinvas\AppData\Local\Programs\Python\Python312\python.exe
+C:\Users\srinvas\AppData\Local\Microsoft\WindowsApps\python.exe
+
+
+Note down the actual Python installation path on your computer.
+
+Important: Use the real Python installation executable, not the WindowsApps alias.
+Part 4 – Create a Jenkins Pipeline Job
+Step 9. Open Jenkins
+- Open Chrome.
+- Enter:
+http://localhost:8080
+
+
+- Log in to Jenkins.
+
+Step 10. Create a new Jenkins item
+- Click New Item.
+- Enter the item name:
+prog10
+
+
+- Select Pipeline.
+- Click OK.
+Step 11. Configure the Pipeline
+- Scroll down to the Pipeline section.
+- Under Definition, select:
+Pipeline script from SCM
+
+
+- Under SCM, select:
+Git
+
+
+Step 12. Enter GitHub repository URL
+
+Copy the HTTPS URL of your prog10 repository from GitHub.
+
+Paste it into Repository URL.
+
+The video uses the repository belonging to narmath...; use your own repository URL if you're following along with your own account.
+
+Step 13. Configure the branch
+
+Under Branches to build, enter:
+*/main
+
+
+This tells Jenkins to fetch the main branch.
+
+Step 14. Specify the Jenkinsfile
+
+Under Script Path, enter:
+Jenkinsfile
+
+
+- Click Save.
+
+What happens:
+- Jenkins connects to GitHub.
+- Fetches the repository.
+- Reads the Jenkinsfile.
+- Uses its pipeline instructions during the build.
+Part 5 – Understand the Jenkinsfile
+Step 15. Open Jenkinsfile in GitHub
+
+Open your repository and click Jenkinsfile.
+
+The video demonstrates a declarative Jenkins pipeline with these stages:
+1. Checkout Code
+2. Application Build & Test
+3. Build & Tag Docker Image
+4. Push Image to Registry
+The important environment variables include:
+environment {
+    REGISTRY = "localhost:5000"
+    IMAGE_NAME = "python-app"
+}
+
+
+These define:
+- REGISTRY: Local Docker Registry address.
+- IMAGE_NAME: Name of the Docker image.
+Step 16. Understand the pipeline stages
+Stage	What happens
+Checkout Code	Downloads project from GitHub
+Application Build & Test	Executes the Python application/build check
+Build & Tag Docker Image	Builds and tags Docker image
+Push Image to Registry	Pushes image to local registry
+
+The pipeline uses the Python executable path you identified earlier in the Windows environment.
+Part 6 – Execute the Jenkins Pipeline
+Step 17. Open your Jenkins job
+- Return to Jenkins.
+- Open prog10.
+Step 18. Click Build Now
+- Click Build Now on the left panel.
+- Jenkins starts executing the pipeline.
+Step 19. Observe the Stage View
+
+You should see the stages appearing one by one:
+Jenkins Pipeline execution
+1
+Declarative: Checkout SCM
+
+
+2
+1. Checkout Code
+
+
+3
+2. Application Build & Test
+
+
+4
+3. Build & Tag Docker Image
+
+
+5
+4. Push Image to Registry
+
+
+
+Wait until all stages finish.
+Part 7 – Verify Docker Image Creation
+Step 20. Open Command Prompt
+
+Open Command Prompt and execute:
+docker images
+
+
+Look for the newly generated image:
+localhost:5000/python-app
+
+
+The tag may be the Jenkins build number, such as 1 or 2.
+
+Step 21. Check the local registry
+
+Open Chrome and enter:
+http://localhost:5000/v2/_catalog
+
+
+Expected response:
+{
+  "repositories": [
+    "python-app"
+  ]
+}
+
+
+This confirms that the Docker image has been pushed to your local registry.
+
+Step 22. Check the registry image tags
+
+Open:
+http://localhost:5000/v2/python-app/tags/list
+
+
+You should see the available image tags.
+
+Part 8 – Verify Jenkins Build History
+Step 23. Return to Jenkins
+- Open prog10.
+- Check the Stage View.
+- Confirm that all pipeline stages are green.
+- Open the latest build number.
+- Click Console Output.
+Check for messages indicating:
+- GitHub checkout completed.
+- Python application build/test completed.
+- Docker image built successfully.
+- Docker image pushed successfully.
+
+Part 9 – Useful commands for this practical
+Keep these commands ready for your lab exam.
+Purpose	Command
+Check Docker	docker --version
+Check Python	python --version
+Find Python path	where python
+List containers	docker ps
+Start registry	docker start local-registry
+Stop registry	docker stop local-registry
+View images	docker images
+View registry catalog	curl http://localhost:5000/v2/_catalog
+View image tags	curl http://localhost:5000/v2/python-app/tags/list
+
+Final practical revision checklist
+Program 10 checklist
+0/23
+
+
+
+[ ] Open GitHub and check prog10 repository
+[ ] Verify Jenkinsfile, app.py and dockerfile exist
+[ ] Start Docker Desktop
+[ ] Open Command Prompt
+[ ] Create local registry using docker run command
+[ ] Verify registry using docker ps
+[ ] Check Python using python --version
+[ ] Find Python path using where python
+[ ] Open Jenkins at localhost:8080
+[ ] Click New Item
+[ ] Enter prog10 and select Pipeline
+[ ] Select Pipeline script from SCM
+[ ] Select Git as SCM
+[ ] Enter GitHub repository URL
+[ ] Enter branch */main
+[ ] Enter Script Path Jenkinsfile
+[ ] Save the Jenkins job
+[ ] Open prog10 and click Build Now
+[ ] Observe all four pipeline stages
+[ ] Check Docker images using docker images
+[ ] Open localhost:5000/v2/_catalog
+[ ] Check image tags
+[ ] Verify Jenkins Console Output
