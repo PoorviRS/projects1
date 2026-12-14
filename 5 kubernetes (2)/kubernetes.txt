@@ -1,0 +1,229 @@
+Practical: Deploying a Login Application using Docker and Kubernetes
+Objective: Build a Docker image of a login application, deploy it on a Kubernetes cluster, expose it using a NodePort Service, scale the application and verify it through a browser.
+
+The video uses four files:
+- deployment.yaml
+- service.yaml
+- dockerfile
+- index.html
+Part 1 – Setup the project
+Step 1. Start Docker Desktop
+- Open Docker Desktop.
+- Wait until Docker Engine is running.
+- Make sure Kubernetes is enabled and the cluster is running, since this practical uses kubectl.
+Step 2. Create a project folder
+- Go to Desktop.
+- Right-click → New → Folder.
+- Name it kubernetes.
+Step 3. Open the folder in VS Code
+- Open the kubernetes folder.
+- Click the File Explorer address bar.
+- Type:
+code .
+
+
+- Press Enter.
+
+Step 4. Create four files
+
+Inside VS Code Explorer, create these files:
+1. deployment.yaml
+2. service.yaml
+3. dockerfile
+4. index.html
+Make sure the extensions are correct. Do not create .txt versions.
+
+Part 4 – Open VS Code terminal
+Step 9. Open the terminal
+
+Inside VS Code:
+- Click Terminal → New Terminal.
+- Check that the terminal is inside the kubernetes folder.
+Expected location:
+PS C:\Users\OneDrive\Desktop\kubernetes>
+
+
+
+Step 10. Check Docker and Kubernetes
+
+Execute:
+docker --version
+
+
+Then:
+kubectl version --client
+
+
+Then:
+kubectl get nodes
+
+
+Purpose:
+- Check Docker installation.
+- Check kubectl installation.
+- Confirm that the Kubernetes cluster is accessible and the node is ready.
+Part 5 – Build Docker Image
+Step 11. Build the login image
+
+Execute:
+docker build -t login-image:v1 .
+
+
+What happens:
+1. Docker reads the Dockerfile.
+2. Downloads the Tomcat base image if required.
+3. Copies index.html into Tomcat's ROOT directory.
+4. Builds the image named login-image:v1.
+The . means the current folder is used as the Docker build context.
+
+If you need to rebuild after modifying files, the video also demonstrates:
+docker build --no-cache -t login-image:v1 .
+
+
+This forces a fresh build without using cached layers.
+Part 6 – Deploy the application in Kubernetes
+Step 12. Apply Deployment configuration
+
+Execute:
+kubectl apply -f deployment.yaml
+
+
+Expected:
+deployment.apps/myapp created
+
+
+What happens:
+- Kubernetes reads deployment.yaml.
+- Creates the Deployment.
+- Creates the requested Pods using login-image:v1.
+Step 13. Check Deployments
+kubectl get deployments
+
+
+Check:
+- READY
+- UP-TO-DATE
+- AVAILABLE
+Initially, you should see 2 replicas.
+
+Step 14. Check Pods
+kubectl get pods
+
+
+Check whether the Pods show:
+READY   STATUS
+1/1     Running
+
+
+This confirms that the application containers are running.
+
+Step 15. Apply Service configuration
+kubectl apply -f service.yaml
+
+
+Expected:
+service/myapp-service created
+
+
+What happens:
+- Kubernetes creates the NodePort Service.
+- Connects it to the application Pods.
+- Allows external access through port 30080.
+Step 16. Check Services
+kubectl get services
+
+
+Find myapp-service.
+
+Expected port mapping:
+80:30080/TCP
+
+
+This means:
+- Service port = 80
+- NodePort = 30080
+Step 17. Scale the application
+
+The video demonstrates increasing the number of replicas.
+
+Execute:
+kubectl scale deployment myapp --replicas=5
+
+
+Expected:
+deployment.apps/myapp scaled
+
+
+What happens:
+- Kubernetes increases the desired number of Pods from 2 to 5.
+- Kubernetes automatically creates additional Pods.
+Step 18. Verify the scaled Pods
+kubectl get pods
+
+
+You should now see 5 Pods belonging to myapp, with each showing Running and 1/1 ready.
+Part 7 – Test Kubernetes self-healing
+Step 19. Delete one Pod
+
+First execute:
+kubectl get pods
+
+
+Copy one Pod name belonging to myapp.
+
+Then execute:
+kubectl delete pod <pod-name>
+
+
+Replace <pod-name> with the actual Pod name.
+
+What happens:
+- Kubernetes deletes the selected Pod.
+- The Deployment detects that the number of running Pods has fallen below the desired replica count.
+- Kubernetes automatically creates a replacement Pod.
+Step 20. Verify automatic Pod recreation
+kubectl get pods
+
+
+You should see the replacement Pod being created.
+
+Eventually, all 5 Pods should return to Running.
+Self-healing demonstrated
+Part 8 – Verify Service and application
+Step 21. Check Service endpoints
+kubectl get endpoints myapp-service
+
+
+This displays the backend Pod IP addresses associated with the Service.
+
+The video also demonstrates inspecting the Service:
+kubectl describe service myapp-service
+
+
+This displays:
+- Service name.
+- Selector.
+- Type (NodePort).
+- Cluster IP.
+- Port.
+- Target port.
+- NodePort.
+- Endpoints.
+Step 22. Open the application in Chrome
+
+Enter:
+http://localhost:30080
+
+
+You should see the Login page.
+
+Enter:
+Username: student
+Password: Password123
+
+
+Click Login.
+
+Expected result:
+Welcome, student!
+This confirms that the application is accessible through the Kubernetes Service.
