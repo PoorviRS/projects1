@@ -1,0 +1,52 @@
+Practical: Automating Docker using Terraform
+Objective: Create an Nginx Docker container using Terraform and access it through a web browser.
+Part 1 – Setup the project
+Step 1. Start Docker Desktop
+- Open Docker Desktop.
+- Wait until Docker Engine is running.
+- Keep Docker Desktop open throughout the practical.
+Step 2. Create a project folder
+- Go to Desktop.
+- Right-click → New → Folder.
+- Name the folder terraform.
+Step 3. Create the Terraform file
+- Open the terraform folder.
+- Right-click → New → Text Document.
+- Rename it to main.tf.
+- Make sure it is not accidentally named main.tf.txt.
+- Enable File name extensions in File Explorer if necessary.
+Step 4. Open the folder in VS Code
+- Open the terraform folder.
+- Click the File Explorer address bar.
+- Type:
+code .
+
+
+- Press Enter.
+- VS Code opens the entire Terraform project folder.
+Step 5. Open main.tf
+- Click main.tf in the Explorer panel on the left.
+- Paste the Terraform configuration.
+- Save using Ctrl + S.
+
+execute commands in the file  (execute half , the rest after verifying its running)
+
+Part 3 – Open VS Code terminal
+Step 6. Open the terminal
+
+Inside VS Code:
+- Click Terminal in the top menu.
+- Select New Terminal.
+
+
+
+Part 5 – Verify the output
+Step 11. Check Docker Desktop
+- Open Docker Desktop.
+- Go to Containers.
+- Find terraform-nginx.
+- Confirm that the container is running.
+Step 12. Open browser
+
+Open Chrome and enter:
+http://localhost:8080
