@@ -1,0 +1,305 @@
+Part 1 – Create a Maven project in Eclipse
+Step 1. Open Eclipse IDE
+- Launch Eclipse.
+- Select your workspace.
+- Wait for Eclipse to load.
+Step 2. Create a new Maven project
+- Click File → New → Project.
+- Expand Maven.
+- Select Maven Project.
+- Click Next.
+Step 3. Configure project location
+- Select Create a simple project (skip archetype selection) if following the simple Maven project route.
+- Click Next.
+Note: Your first video appears to use the Maven project wizard with an archetype selection. If you follow that route, select the Maven quickstart archetype instead.
+
+Step 4. Enter project details
+
+Enter the project information:
+Field	Value
+Group Id	AFT
+Artifact Id	SeleniumProject
+Version	0.0.1-SNAPSHOT
+Packaging	jar
+
+- Click Finish.
+- Wait for Eclipse to create the project.
+Step 5. Understand the project structure
+
+Your Maven project will contain:
+SeleniumProject
+│
+├── src/main/java
+├── src/test/java
+├── JRE System Library
+├── Maven Dependencies
+├── target
+└── pom.xml
+
+
+pom.xml is important because it manages the external libraries required by your project.
+Part 2 – Add Selenium dependency
+Step 6. Open Maven Repository
+- Open Chrome.
+- Search for Selenium Java Maven dependency.
+- Open Maven Repository – Selenium Java.
+- Select the Selenium version shown in your video: 4.54.0.
+- Copy the Maven dependency XML.
+Step 7. Add dependency to pom.xml
+- Return to Eclipse.
+- Double-click pom.xml.
+- Find the dependencies section.
+- If it doesn't exist, add it inside the project element.
+Use:
+<dependencies>
+    <dependency>
+        <groupId>org.seleniumhq.selenium</groupId>
+        <artifactId>selenium-java</artifactId>
+        <version>4.54.0</version>
+    </dependency>
+</dependencies>
+
+
+- Save using Ctrl + S.
+
+Step 8. Download Maven dependencies
+- Right-click your project.
+- Select Maven → Update Project.
+- Select your project.
+- Click OK.
+- Wait for Maven to download Selenium and its required libraries.
+Purpose: This makes Selenium classes available to your Java program.
+Part 3 – Create the Java program
+Step 9. Create a package
+- Expand src/main/java.
+- Right-click → New → Package.
+- Enter:
+AFT
+
+
+- Click Finish.
+
+Step 10. Create a Java class
+- Right-click the AFT package.
+- Select New → Class.
+- Class name:
+ioncudos
+
+
+- Tick the option to generate public static void main(String[] args) if available.
+- Click Finish.
+Step 11. Write the Selenium code
+
+Open ioncudos.java.
+
+Paste your supplied code:
+package AFT;
+
+import java.time.Duration;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+public class ioncudos {
+
+    public static void main(String[] args) throws Exception {
+
+        String username = "@vvce.ac.in",
+               password = "",
+               expectedTitle = "IONERP";
+
+        WebDriver driver = new ChromeDriver();
+
+        try {
+            driver.manage().window().maximize();
+
+            driver.get("https://vvce.ion-education.in/login");
+
+            WebDriverWait wait =
+                new WebDriverWait(driver, Duration.ofSeconds(10));
+
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("username"))).sendKeys(username);
+
+            driver.findElement(By.id("password"))
+                  .sendKeys(password);
+
+            driver.findElement(By.xpath(
+                "//button[@type='submit' and normalize-space()='Sign In']"
+            )).click();
+
+            Thread.sleep(3000);
+
+            String actualTitle = driver.getTitle();
+
+            boolean isPass = expectedTitle.equals(actualTitle);
+
+            System.out.println("RESULT: " +
+                (isPass ? "PASS" : "FAIL") +
+                " (Actual Title: " + actualTitle + ")");
+
+            if (!isPass)
+                throw new AssertionError(
+                    "Expected: " + expectedTitle +
+                    ", Actual: " + actualTitle
+                );
+
+        } finally {
+            driver.quit();
+        }
+    }
+}
+
+
+- Save using Ctrl + S.
+
+Important: Replace the username and password with your own valid IONERP login credentials. The supplied empty password and partial username are placeholders.
+Part 4 – Run the program and identify the error
+Step 12. Run the Java program
+- Right-click ioncudos.java.
+- Select Run As → Java Application.
+- Eclipse attempts to launch Chrome through Selenium.
+In the second video, the program encounters a Java runtime/class-loading error.
+
+The important clue is the project's Java version configuration.
+
+The project is showing an older Java execution environment (JavaSE-1.8), while the installed JDKs shown in Eclipse are newer.
+Part 5 – Resolve the Java version error
+Step 13. Open Project Properties
+- Right-click your Maven project.
+- Select Properties.
+- From the left panel, select Java Build Path.
+- Open the Libraries tab.
+Step 14. Edit JRE System Library
+- Find JRE System Library [JavaSE-1.8].
+- Select it.
+- Click Edit.
+
+make it javase-17 only, thats the compatible version
+and remove 1.8 or 18
+
+
+
+
+
+
+
+
+stackoverflow.com
+
+
+Step 15. Change the Java execution environment
+- Select Execution environment.
+- Open the dropdown.
+- Select an installed Java version compatible with Selenium 4.54.0.
+- In your video, the installed JDK list includes Java 25, Java 24, Java 23 and other versions.
+- Select the installed JDK you intend to use. The video shows JavaSE-25 as an available option.
+- Click Finish.
+
+
+
+
+
+
+
+
+stackoverflow.com
+
+
+Step 16. Apply changes
+- Click Apply and Close.
+- Return to Eclipse.
+- Right-click the project.
+- Select Maven → Update Project.
+- Click OK.
+- Wait for Eclipse to refresh the project.
+Important: Also ensure that the Java compiler compliance level matches the selected JDK. You can check this under Project Properties → Java Compiler. The video demonstrates changing the JRE System Library; matching the compiler level helps avoid version conflicts.
+Part 6 – Execute the Selenium program again
+Step 17. Run the program
+- Open ioncudos.java.
+- Right-click inside the editor.
+- Select Run As → Java Application.
+Step 18. Observe browser automation
+
+Selenium should now perform these actions:
+1. Launch Google Chrome.
+2. Maximize the browser.
+3. Open the VVCE IONERP login page.
+4. Wait until the username field becomes visible.
+5. Enter the username.
+6. Enter the password.
+7. Click Sign In.
+8. Wait for 3 seconds.
+9. Retrieve the webpage title.
+10. Compare the actual title with IONERP.
+11. Print PASS or FAIL in the Eclipse console.
+12. Close the browser using driver.quit().
+
+
+
+
+
+
+
+
+courtneyzhan.medium.com
+
+
+Step 19. Check the console output
+
+Expected successful output:
+RESULT: PASS (Actual Title: IONERP)
+
+
+If the title differs, the program prints FAIL and throws an AssertionError.
+
+A successful browser launch alone does not guarantee login success. You need valid credentials and the expected page title.
+
+Final practical revision checklist
+Selenium practical checklist
+0/22
+
+
+
+[ ] Open Eclipse and select workspace
+[ ] File → New → Project → Maven Project
+[ ] Create Maven project and enter Group Id, Artifact Id and Version
+[ ] Wait for project structure to load
+[ ] Open pom.xml
+[ ] Open Maven Repository and find Selenium Java dependency
+[ ] Copy Selenium dependency into pom.xml
+[ ] Save pom.xml
+[ ] Right-click project → Maven → Update Project
+[ ] src/main/java → New → Package → AFT
+[ ] Right-click package → New → Class → ioncudos
+[ ] Paste Selenium Java code and save
+[ ] Right-click Java class → Run As → Java Application
+[ ] Observe Java runtime/class-loading error
+[ ] Right-click project → Properties → Java Build Path → Libraries
+[ ] Select JRE System Library → Edit
+[ ] Choose compatible installed Java execution environment
+[ ] Apply and Close
+[ ] Maven → Update Project
+[ ] Run Java Application again
+[ ] Verify Chrome login automation
+[ ] Check Eclipse console for PASS/FAIL
+Reset checklist
+Important viva questions
+Question	Answer
+What is Selenium?	A browser automation testing tool.
+What is WebDriver?	Interface used to control browsers.
+What is ChromeDriver?	Driver that controls Google Chrome.
+What is Maven?	Java build and dependency management tool.
+What is pom.xml?	Maven project configuration file.
+What is By.id()?	Locates an element using its HTML ID.
+What is XPath?	A locator used to find elements in an HTML document.
+What is sendKeys()?	Enters text into an element.
+What is WebDriverWait?	Waits until a specified condition is satisfied.
+What is getTitle()?	Retrieves the current webpage title.
+What is assertion?	Checks whether an expected condition is satisfied.
+What is driver.quit()?	Closes all browser windows opened by the driver.
+
+Remember the entire practical in one line:
+Eclipse → Maven Project → Selenium Dependency → Java Package → Java Class → Run → Java Version Error → Change JRE → Update Maven → Run Again → PASS
